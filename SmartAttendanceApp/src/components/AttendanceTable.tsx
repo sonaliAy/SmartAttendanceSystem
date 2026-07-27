@@ -11,39 +11,59 @@ export default function AttendanceTable() {
   const renderHeader = () => (
     <View style={styles.headerRow}>
       <Text style={[styles.headerCell, { flex: 1 }]}>ID</Text>
-      <Text style={[styles.headerCell, { flex: 1.5 }]}>Candidate ID</Text>
-      <Text style={[styles.headerCell, { flex: 1.5 }]}>Date</Text>
+      <Text style={[styles.headerCell, { flex: 1.8 }]}>Candidate</Text>
+      <Text style={[styles.headerCell, { flex: 1.8 }]}>Date</Text>
       <Text style={[styles.headerCell, { flex: 1.5 }]}>In Time</Text>
       <Text style={[styles.headerCell, { flex: 1.5 }]}>Out Time</Text>
-      <Text style={[styles.headerCell, { flex: 1 }]}>Status</Text>
-      <Text style={[styles.headerCell, { flex: 1 }]}>Location</Text>
+      <Text style={[styles.headerCell, { flex: 1.5 }]}>Status</Text>
+      <Text style={[styles.headerCell, { flex: 1.2 }]}>Location</Text>
     </View>
   );
 
-  const renderRow = ({ item }: { item: any }) => (
-    <View style={styles.row}>
-      <Text style={[styles.cell, { flex: 1 }]}>{item.id}</Text>
-      <Text style={[styles.cell, { flex: 1.5 }]}>{item.candidateId}</Text>
-      <Text style={[styles.cell, { flex: 1.5 }]}>{item.date}</Text>
-      <Text style={[styles.cell, { flex: 1.5 }]}>{item.inTime}</Text>
-      <Text style={[styles.cell, { flex: 1.5 }]}>{item.outTime || "--:--:--"}</Text>
-      <Text style={[styles.cell, { flex: 1 }]}>{item.status}</Text>
-      <View style={[styles.cell, { flex: 1 }]}>
-        {item.location === "View" ? (
-          <TouchableOpacity>
-            <Text style={styles.linkText}>View</Text>
-          </TouchableOpacity>
-        ) : (
-          <Text style={styles.cellText}>{item.location}</Text>
-        )}
+  const getStatusStyle = (status: string) => {
+    switch (status.toUpperCase()) {
+      case "PRESENT":
+      case "IN":
+      case "SUCCESS":
+        return { bg: "#ecfdf5", text: "#059669" };
+      case "ABSENT":
+        return { bg: "#fef2f2", text: "#dc2626" };
+      default:
+        return { bg: "#f1f5f9", text: "#475569" };
+    }
+  };
+
+  const renderRow = ({ item }: { item: any }) => {
+    const statusStyle = getStatusStyle(item.status);
+    return (
+      <View style={styles.row}>
+        <Text style={[styles.cellText, { flex: 1, fontWeight: "600", color: "#64748b" }]}>{item.id}</Text>
+        <Text style={[styles.cellText, { flex: 1.8, fontWeight: "600", color: "#0f172a" }]}>{item.candidateId}</Text>
+        <Text style={[styles.cellText, { flex: 1.8 }]}>{item.date}</Text>
+        <Text style={[styles.cellText, { flex: 1.5 }]}>{item.inTime}</Text>
+        <Text style={[styles.cellText, { flex: 1.5 }]}>{item.outTime || "--:--:--"}</Text>
+        <View style={[styles.cell, { flex: 1.5 }]}>
+          <View style={[styles.badge, { backgroundColor: statusStyle.bg }]}>
+            <Text style={[styles.badgeText, { color: statusStyle.text }]}>{item.status}</Text>
+          </View>
+        </View>
+        <View style={[styles.cell, { flex: 1.2 }]}>
+          {item.location === "View" ? (
+            <TouchableOpacity style={styles.linkButton}>
+              <Text style={styles.linkText}>📍 View</Text>
+            </TouchableOpacity>
+          ) : (
+            <Text style={styles.cellText}>{item.location}</Text>
+          )}
+        </View>
       </View>
-    </View>
-  );
+    );
+  };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Attendance Table</Text>
-      <View style={styles.tableContainer}>
+      <Text style={styles.title}>📋 Attendance Records</Text>
+      <View style={styles.tableCard}>
         {renderHeader()}
         <FlatList
           data={records}
@@ -62,47 +82,72 @@ const styles = StyleSheet.create({
     marginBottom: 40,
   },
   title: {
-    fontSize: 16,
-    fontWeight: "bold",
-    marginBottom: 10,
-    color: "#333",
+    fontSize: 18,
+    fontWeight: "700",
+    marginBottom: 16,
+    color: "#0f172a",
   },
-  tableContainer: {
-    backgroundColor: "#fff",
-    borderRadius: 8,
+  tableCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#e9ecef",
+    borderColor: "#e2e8f0",
     overflow: "hidden",
+    shadowColor: "#0f172a",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.03,
+    shadowRadius: 10,
+    elevation: 2,
   },
   headerRow: {
     flexDirection: "row",
-    backgroundColor: "#212529", // Dark header from design
-    paddingVertical: 12,
-    paddingHorizontal: 15,
+    backgroundColor: "#f8fafc", // Light gray table header
+    borderBottomWidth: 1,
+    borderBottomColor: "#e2e8f0",
+    paddingVertical: 16,
+    paddingHorizontal: 20,
   },
   headerCell: {
-    color: "#fff",
-    fontWeight: "bold",
-    fontSize: 14,
+    color: "#475569",
+    fontWeight: "700",
+    fontSize: 13,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
   row: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#e9ecef",
-    paddingVertical: 12,
-    paddingHorizontal: 15,
-    backgroundColor: "#fff",
+    borderBottomColor: "#f1f5f9",
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    backgroundColor: "#ffffff",
+    alignItems: "center",
   },
   cell: {
     justifyContent: "center",
   },
   cellText: {
-    color: "#495057",
+    color: "#334155",
     fontSize: 14,
+    fontWeight: "500",
+  },
+  badge: {
+    alignSelf: "flex-start",
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderRadius: 6,
+  },
+  badgeText: {
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
+  },
+  linkButton: {
+    alignSelf: "flex-start",
   },
   linkText: {
-    color: "#0d6efd", // Blue link
-    fontSize: 14,
-    textDecorationLine: "underline",
+    color: "#2563eb",
+    fontSize: 13,
+    fontWeight: "600",
   },
 });

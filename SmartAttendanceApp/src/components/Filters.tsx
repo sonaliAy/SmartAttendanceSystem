@@ -4,75 +4,116 @@ import { View, TextInput, TouchableOpacity, Text, StyleSheet } from "react-nativ
 export default function Filters() {
   return (
     <View style={styles.container}>
-      <TextInput
-        style={styles.input}
-        placeholder="Employee ID"
-        placeholderTextColor="#6c757d"
-      />
+      <View style={styles.inputWrapper}>
+        <Text style={styles.label}>Search Candidate</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="e.g. Candidate ID"
+          placeholderTextColor="#94a3b8"
+        />
+      </View>
       
-      {/* Keeping simple TextInput for dropdown for now without external libs */}
-      <TextInput
-        style={styles.input}
-        placeholder="Select Month"
-        placeholderTextColor="#6c757d"
-        editable={false} // Simulating a dropdown
-      />
+      <View style={styles.inputWrapper}>
+        <Text style={styles.label}>Select Month</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="All Months"
+          placeholderTextColor="#94a3b8"
+          editable={false} // Simulating a dropdown
+        />
+      </View>
 
-      <TouchableOpacity style={styles.primaryButton}>
-        <Text style={styles.primaryButtonText}>Apply Filters</Text>
-      </TouchableOpacity>
+      <View style={styles.buttonGroup}>
+        <TouchableOpacity style={styles.primaryButton}>
+          <Text style={styles.primaryButtonText}>🔍 Apply Filters</Text>
+        </TouchableOpacity>
 
-      <TouchableOpacity style={styles.outlineButton}>
-        <Text style={styles.outlineButtonText}>Export to CSV</Text>
-      </TouchableOpacity>
+        <TouchableOpacity style={styles.outlineButton}>
+          <Text style={styles.outlineButtonText}>📤 Export CSV</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: "#ffffff",
+    padding: 24,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
     flexDirection: "row",
     flexWrap: "wrap",
-    alignItems: "center",
-    marginBottom: 20,
-    gap: 15, // Space between elements
+    alignItems: "flex-end",
+    marginBottom: 24,
+    gap: 20,
+    shadowColor: "#0f172a",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.03,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  inputWrapper: {
+    flexDirection: "column",
+    gap: 8,
+    flex: 1,
+    minWidth: 200,
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#475569",
+    letterSpacing: 0.3,
   },
   input: {
-    backgroundColor: "#fff",
+    backgroundColor: "#f8fafc",
     borderWidth: 1,
-    borderColor: "#dee2e6",
-    borderRadius: 4,
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    minWidth: 180,
+    borderColor: "#cbd5e1",
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     fontSize: 14,
+    color: "#0f172a",
+    fontWeight: "500",
+  },
+  buttonGroup: {
+    flexDirection: "row",
+    gap: 12,
+    flexWrap: "wrap",
+    alignItems: "center",
   },
   primaryButton: {
-    backgroundColor: "#0d6efd",
-    borderRadius: 4,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    minWidth: 150,
+    backgroundColor: "#2563eb",
+    borderRadius: 10,
+    paddingVertical: 13,
+    paddingHorizontal: 22,
+    minWidth: 140,
     alignItems: "center",
+    shadowColor: "#2563eb",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 3,
   },
   primaryButtonText: {
     color: "#fff",
-    fontWeight: "500",
+    fontWeight: "600",
     fontSize: 14,
   },
   outlineButton: {
-    backgroundColor: "transparent",
+    backgroundColor: "#ffffff",
     borderWidth: 1,
-    borderColor: "#198754",
-    borderRadius: 4,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    minWidth: 150,
+    borderColor: "#e2e8f0",
+    borderRadius: 10,
+    paddingVertical: 13,
+    paddingHorizontal: 22,
+    minWidth: 140,
     alignItems: "center",
   },
   outlineButtonText: {
-    color: "#198754",
-    fontWeight: "500",
+    color: "#475569",
+    fontWeight: "600",
     fontSize: 14,
   },
 });

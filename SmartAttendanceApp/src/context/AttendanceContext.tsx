@@ -12,6 +12,21 @@ export type AttendanceRecord = {
   updatedAt?: string;
 };
 
+export type LeaveRecord = {
+  id: number;
+  employeeId: string;
+  leaveType: string;
+  fromDate: string;
+  toDate: string;
+  totalDays: number;
+  reason: string;
+  attachment: string | null;
+  status: string;
+  hrRemarks: string | null;
+  appliedAt: string;
+  approvedAt: string | null;
+};
+
 interface AttendanceContextType {
   records: AttendanceRecord[];
   markAttendance: (candidateId: string) => Promise<{ action: 'IN' | 'OUT', time: string }>;
@@ -20,6 +35,14 @@ interface AttendanceContextType {
   candidateId: string | null;
   login: (email: string) => void;
   logout: () => void;
+
+  // Leave Management
+  myLeaves: LeaveRecord[];
+  allLeaves: LeaveRecord[];
+  fetchMyLeaves: () => Promise<void>;
+  fetchAllLeaves: () => Promise<void>;
+  applyLeave: (data: Partial<LeaveRecord>) => Promise<void>;
+  updateLeaveStatus: (id: number, status: string, hrRemarks?: string) => Promise<void>;
 }
 
 const AttendanceContext = createContext<AttendanceContextType | undefined>(undefined);
@@ -29,6 +52,10 @@ const API_BASE_URL = 'http://localhost:3000';
 export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [candidateId, setCandidateId] = useState<string | null>(null);
+  
+  // Leave States
+  const [myLeaves, setMyLeaves] = useState<LeaveRecord[]>([]);
+  const [allLeaves, setAllLeaves] = useState<LeaveRecord[]>([]);
 
   const login = (email: string) => {
     // Generate a simple dummy ID or use email prefix
@@ -86,8 +113,79 @@ export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   // Return the actual records length instead of mocked data
   const totalPresents = records.length; 
 
+  // Leave Management API Calls
+  const fetchMyLeaves = async () => {
+    if (!candidateId) return;
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/leave/my-leaves/${candidateId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setMyLeaves(data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch my leaves", error);
+    }
+  };
+
+  const fetchAllLeaves = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/admin/leaves`);
+      if (response.ok) {
+        const data = await response.json();
+        setAllLeaves(data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch all leaves", error);
+    }
+  };
+
+  const applyLeave = async (data: Partial<LeaveRecord>) => {
+    if (!candidateId) throw new Error('Not logged in');
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/leave/apply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data, employeeId: candidateId }),
+      });
+      if (!response.ok) throw new Error('Failed to apply for leave');
+      await fetchMyLeaves();
+    } catch (error) {
+      console.error("Apply leave error", error);
+      throw error;
+    }
+  };
+
+  const updateLeaveStatus = async (id: number, status: string, hrRemarks?: string) => {
+    try {
+      const endpoint = status === 'Approved' ? 'approve' : 'reject';
+      const response = await fetch(`${API_BASE_URL}/api/admin/leaves/${id}/${endpoint}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hrRemarks }),
+      });
+      if (!response.ok) throw new Error('Failed to update leave status');
+      await fetchAllLeaves();
+    } catch (error) {
+      console.error("Update leave status error", error);
+      throw error;
+    }
+  };
+
+  // Initial loads
+  useEffect(() => {
+    refreshData();
+    if (candidateId) {
+      fetchMyLeaves();
+    }
+  }, [candidateId]);
+
   return (
-    <AttendanceContext.Provider value={{ records, markAttendance, totalPresents, refreshData, candidateId, login, logout }}>
+    <AttendanceContext.Provider 
+      value={{ 
+        records, markAttendance, totalPresents, refreshData, candidateId, login, logout,
+        myLeaves, allLeaves, fetchMyLeaves, fetchAllLeaves, applyLeave, updateLeaveStatus
+      }}
+    >
       {children}
     </AttendanceContext.Provider>
   );

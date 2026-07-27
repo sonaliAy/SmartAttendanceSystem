@@ -32,27 +32,27 @@ export default function Charts() {
     backgroundColor: "#ffffff",
     backgroundGradientFrom: "#ffffff",
     backgroundGradientTo: "#ffffff",
-    decimalPlaces: 2,
-    color: (opacity = 1) => `rgba(0, 122, 255, ${opacity})`,
-    labelColor: (opacity = 1) => `rgba(100, 100, 100, ${opacity})`,
+    decimalPlaces: 0, // No decimals for count
+    color: (opacity = 1) => `rgba(37, 99, 235, ${opacity})`, // Sleek Blue
+    labelColor: (opacity = 1) => `rgba(100, 116, 139, ${opacity})`, // Slate label
     style: {
       borderRadius: 16,
     },
     propsForDots: {
-      r: "4",
-      strokeWidth: "2",
-      stroke: "#28a745", // Green dot stroke to match design
+      r: "5",
+      strokeWidth: "3",
+      stroke: "#10b981", // Emerald stroke for line chart dots
     },
     propsForBackgroundLines: {
-      strokeDasharray: "", // Solid background lines
-      stroke: "rgba(0,0,0,0.1)",
+      strokeDasharray: "4", // Dashed background lines
+      stroke: "rgba(226, 232, 240, 0.8)", // Slate-200 line
     }
   };
 
   return (
     <View style={styles.container}>
-      <View style={styles.chartContainer}>
-        <Text style={styles.chartTitle}>Attendance Bar Chart</Text>
+      <View style={styles.chartCard}>
+        <Text style={styles.chartTitle}>📊 Weekly Presents (Bar)</Text>
         <BarChart
           data={barData}
           width={chartWidth}
@@ -61,7 +61,7 @@ export default function Charts() {
           yAxisSuffix=""
           chartConfig={{
             ...chartConfig,
-            color: (opacity = 1) => `rgba(0, 123, 255, ${opacity})`, // Blue bars
+            color: (opacity = 1) => `rgba(37, 99, 235, ${opacity})`, // Blue bars
           }}
           style={styles.chartStyle}
           showValuesOnTopOfBars={false}
@@ -69,17 +69,17 @@ export default function Charts() {
         />
       </View>
 
-      <View style={styles.chartContainer}>
-        <Text style={styles.chartTitle}>Attendance Line Chart</Text>
+      <View style={styles.chartCard}>
+        <Text style={styles.chartTitle}>📈 Attendance Trend (Line)</Text>
         <LineChart
           data={lineData}
           width={chartWidth}
           height={220}
           chartConfig={{
             ...chartConfig,
-            color: (opacity = 1) => `rgba(40, 167, 69, ${opacity})`, // Green line
+            color: (opacity = 1) => `rgba(16, 185, 129, ${opacity})`, // Emerald line
           }}
-          bezier={false}
+          bezier // Make line curve smoothly
           style={styles.chartStyle}
           fromZero
         />
@@ -93,27 +93,31 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-    marginBottom: 20,
+    marginBottom: 24,
+    gap: 20,
   },
-  chartContainer: {
-    backgroundColor: "#fff",
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 20,
-    // Add simple shadow for better look
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+  chartCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: 16,
+    padding: 20,
+    flex: 1,
+    minWidth: 320,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    shadowColor: "#0f172a",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.03,
+    shadowRadius: 10,
     elevation: 2,
   },
   chartTitle: {
     fontSize: 16,
-    fontWeight: "bold",
-    marginBottom: 10,
-    color: "#333",
+    fontWeight: "700",
+    marginBottom: 16,
+    color: "#0f172a",
   },
   chartStyle: {
-    borderRadius: 8,
+    borderRadius: 12,
+    marginLeft: -10, // Adjust alignment
   },
 });

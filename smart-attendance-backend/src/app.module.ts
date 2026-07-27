@@ -4,6 +4,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AttendanceModule } from './attendance/attendance.module';
 import { Attendance } from './attendance/attendance.model';
+import { LeaveModule } from './leave/leave.module';
+import { Leave } from './leave/leave.model';
 
 @Module({
   imports: [
@@ -14,11 +16,12 @@ import { Attendance } from './attendance/attendance.model';
       username: 'postgres',
       password: '1234',
       database: 'attendance',
-      models: [Attendance],
+      models: [Attendance, Leave],
       autoLoadModels: true,
       synchronize: true, // Auto-sync for prototyping
     }),
     AttendanceModule,
+    LeaveModule,
   ],
   controllers: [AppController],
   providers: [AppService],

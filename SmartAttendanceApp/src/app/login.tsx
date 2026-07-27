@@ -48,10 +48,6 @@ export default function LoginScreen() {
         <TouchableOpacity style={styles.button} onPress={handleLogin}>
           <Text style={styles.buttonText}>Login</Text>
         </TouchableOpacity>
-
-        <TouchableOpacity onPress={() => router.push("/")}>
-          <Text style={styles.backText}>← Back to Home</Text>
-        </TouchableOpacity>
       </View>
     </View>
   );
@@ -108,12 +104,5 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 18,
     fontWeight: "bold",
-  },
-
-  backText: {
-    textAlign: "center",
-    marginTop: 20,
-    color: "#2563EB",
-    fontSize: 16,
   },
 });
