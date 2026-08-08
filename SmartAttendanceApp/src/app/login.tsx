@@ -12,12 +12,20 @@ import { useAttendance } from "../context/AttendanceContext";
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loginType, setLoginType] = useState<"employee" | "admin">("employee");
   const { login } = useAttendance();
 
   const handleLogin = () => {
     if (!email || !password) {
       alert("Please enter email and password");
       return;
+    }
+
+    if (loginType === "admin") {
+      if (email !== "ceo@company.com" && email !== "hr@company.com") {
+        alert("Invalid Admin credentials. Use ceo@company.com");
+        return;
+      }
     }
 
     login(email);
@@ -27,7 +35,31 @@ export default function LoginScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.formContainer}>
-        <Text style={styles.title}>Employee Login</Text>
+        
+        <View style={styles.tabContainer}>
+          <TouchableOpacity 
+            style={[styles.tab, loginType === "employee" && styles.activeTab]}
+            onPress={() => setLoginType("employee")}
+          >
+            <Text style={[styles.tabText, loginType === "employee" && styles.activeTabText]}>Employee</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.tab, loginType === "admin" && styles.activeTab]}
+            onPress={() => setLoginType("admin")}
+          >
+            <Text style={[styles.tabText, loginType === "admin" && styles.activeTabText]}>CEO / HR</Text>
+          </TouchableOpacity>
+        </View>
+
+        <Text style={styles.title}>
+          {loginType === "employee" ? "Employee Login" : "Admin Login"}
+        </Text>
+
+        {loginType === "admin" && (
+          <Text style={styles.hintText}>
+            Use ID: ceo@company.com | Password: any
+          </Text>
+        )}
 
         <TextInput
           style={styles.input}
@@ -104,5 +136,41 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 18,
     fontWeight: "bold",
+  },
+  tabContainer: {
+    flexDirection: "row",
+    marginBottom: 20,
+    borderRadius: 10,
+    backgroundColor: "#F3F4F6",
+    padding: 4,
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: 10,
+    alignItems: "center",
+    borderRadius: 8,
+  },
+  activeTab: {
+    backgroundColor: "#fff",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  tabText: {
+    fontSize: 16,
+    color: "#6B7280",
+    fontWeight: "600",
+  },
+  activeTabText: {
+    color: "#2563EB",
+  },
+  hintText: {
+    textAlign: "center",
+    color: "#10B981",
+    marginBottom: 15,
+    fontSize: 14,
+    fontWeight: "500",
   },
 });

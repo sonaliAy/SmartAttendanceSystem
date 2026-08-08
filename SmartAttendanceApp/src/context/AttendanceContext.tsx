@@ -25,6 +25,7 @@ export type LeaveRecord = {
   hrRemarks: string | null;
   appliedAt: string;
   approvedAt: string | null;
+  approverName: string | null;
 };
 
 interface AttendanceContextType {
@@ -129,7 +130,19 @@ export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const fetchAllLeaves = async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/admin/leaves`);
+      let url = `${API_BASE_URL}/api/admin/leaves`;
+      
+      let approverName = "";
+      if (candidateId === 'praveen') approverName = 'Praveen Sir';
+      else if (candidateId === 'vanshit') approverName = 'Vanshit Yadav';
+      else if (candidateId === 'ceo') approverName = 'CEO';
+      else if (candidateId === 'hr') approverName = 'HR';
+
+      if (approverName) {
+        url += `?approverName=${encodeURIComponent(approverName)}`;
+      }
+
+      const response = await fetch(url);
       if (response.ok) {
         const data = await response.json();
         setAllLeaves(data);

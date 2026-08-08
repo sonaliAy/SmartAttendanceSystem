@@ -1,5 +1,6 @@
-import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, ActivityIndicator } from "react-native";
+import React, { useState, createElement } from "react";
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, Platform } from "react-native";
+import DateTimePicker from "@react-native-community/datetimepicker";
 import { useAttendance } from "../../context/AttendanceContext";
 
 export default function LeaveScreen() {
@@ -10,10 +11,74 @@ export default function LeaveScreen() {
     fromDate: "",
     toDate: "",
     reason: "",
-    attachment: ""
+    attachment: "",
+    approverName: ""
   });
+
+  React.useEffect(() => {
+    if (candidateId) {
+      const isHR = candidateId === 'hr' || candidateId === 'praveen' || candidateId === 'vanshit' || candidateId === 'ceo';
+      setForm(prev => ({...prev, approverName: isHR ? 'CEO' : 'HR'}));
+    }
+  }, [candidateId]);
+
+  const isHR = candidateId === 'hr' || candidateId === 'praveen' || candidateId === 'vanshit' || candidateId === 'ceo';
+  const approverOptions = isHR ? ['CEO'] : ['HR', 'CEO'];
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const [showFrom, setShowFrom] = useState(false);
+  const [showTo, setShowTo] = useState(false);
+
+  const onChangeFrom = (event: any, selectedDate?: Date) => {
+    setShowFrom(false);
+    if (selectedDate) {
+      setForm({...form, fromDate: selectedDate.toISOString().split('T')[0]});
+    }
+  };
+
+  const onChangeTo = (event: any, selectedDate?: Date) => {
+    setShowTo(false);
+    if (selectedDate) {
+      setForm({...form, toDate: selectedDate.toISOString().split('T')[0]});
+    }
+  };
+
+  const renderDatePicker = (field: 'fromDate' | 'toDate', showState: boolean, setShowState: (b: boolean) => void, onChange: any) => {
+    if (Platform.OS === 'web') {
+      return createElement('input', {
+        type: 'date',
+        style: { 
+          padding: '12px', 
+          borderRadius: '8px', 
+          border: '1px solid #cbd5e1', 
+          fontSize: '15px', 
+          width: '100%',
+          backgroundColor: '#ffffff',
+          color: '#1e293b'
+        },
+        value: form[field],
+        onChange: (e: any) => setForm({...form, [field]: e.target.value})
+      });
+    }
+    
+    return (
+      <>
+        <TouchableOpacity onPress={() => setShowState(true)} style={styles.input}>
+          <Text style={{ color: form[field] ? '#000' : '#9ca3af' }}>
+            {form[field] || "YYYY-MM-DD"}
+          </Text>
+        </TouchableOpacity>
+        {showState && (
+          <DateTimePicker
+            value={form[field] ? new Date(form[field]) : new Date()}
+            mode="date"
+            display="default"
+            onChange={onChange}
+          />
+        )}
+      </>
+    );
+  };
 
   const calculateDays = (start: string, end: string) => {
     if (!start || !end) return 0;
@@ -79,6 +144,23 @@ export default function LeaveScreen() {
         {successMsg ? <Text style={styles.successText}>{successMsg}</Text> : null}
 
         <View style={styles.formGroup}>
+          <Text style={styles.label}>Select Approver</Text>
+          <View style={styles.row}>
+            {approverOptions.map((opt) => (
+              <TouchableOpacity
+                key={opt}
+                style={[styles.radioBtn, form.approverName === opt && styles.radioBtnActive]}
+                onPress={() => setForm({ ...form, approverName: opt })}
+              >
+                <Text style={[styles.radioText, form.approverName === opt && styles.radioTextActive]}>
+                  {opt}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.formGroup}>
           <Text style={styles.label}>Leave Type</Text>
           <TextInput 
             style={styles.input} 
@@ -90,22 +172,12 @@ export default function LeaveScreen() {
 
         <View style={styles.row}>
           <View style={[styles.formGroup, { flex: 1, marginRight: 10 }]}>
-            <Text style={styles.label}>From Date (YYYY-MM-DD)</Text>
-            <TextInput 
-              style={styles.input} 
-              value={form.fromDate}
-              onChangeText={(t) => setForm({...form, fromDate: t})}
-              placeholder="YYYY-MM-DD"
-            />
+            <Text style={styles.label}>From Date</Text>
+            {renderDatePicker('fromDate', showFrom, setShowFrom, onChangeFrom)}
           </View>
           <View style={[styles.formGroup, { flex: 1 }]}>
-            <Text style={styles.label}>To Date (YYYY-MM-DD)</Text>
-            <TextInput 
-              style={styles.input} 
-              value={form.toDate}
-              onChangeText={(t) => setForm({...form, toDate: t})}
-              placeholder="YYYY-MM-DD"
-            />
+            <Text style={styles.label}>To Date</Text>
+            {renderDatePicker('toDate', showTo, setShowTo, onChangeTo)}
           </View>
         </View>
 
@@ -149,6 +221,7 @@ export default function LeaveScreen() {
             <View style={styles.tableHeader}>
               <Text style={[styles.th, {flex: 2}]}>Type</Text>
               <Text style={[styles.th, {flex: 2}]}>Dates</Text>
+              <Text style={[styles.th, {flex: 2}]}>Approver</Text>
               <Text style={[styles.th, {flex: 1}]}>Days</Text>
               <Text style={[styles.th, {flex: 2}]}>Status</Text>
             </View>
@@ -156,6 +229,7 @@ export default function LeaveScreen() {
               <View key={l.id} style={styles.tableRow}>
                 <Text style={[styles.td, {flex: 2, fontWeight: "600"}]}>{l.leaveType}</Text>
                 <Text style={[styles.td, {flex: 2, color: "#475569"}]}>{l.fromDate} to {l.toDate}</Text>
+                <Text style={[styles.td, {flex: 2, color: "#475569"}]}>{l.approverName || '-'}</Text>
                 <Text style={[styles.td, {flex: 1}]}>{l.totalDays}</Text>
                 <View style={[styles.td, {flex: 2, alignItems: 'flex-start'}]}>
                   <View style={[styles.badge, { backgroundColor: getStatusColor(l.status) }]}>
@@ -214,5 +288,25 @@ const styles = StyleSheet.create({
   th: { fontSize: 14, fontWeight: "700", color: "#64748b" },
   td: { fontSize: 14, color: "#1e293b" },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
-  badgeText: { color: "#fff", fontSize: 12, fontWeight: "700" }
+  badgeText: { color: "#fff", fontSize: 12, fontWeight: "700" },
+  radioBtn: {
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    marginRight: 10,
+    backgroundColor: "#f8fafc",
+  },
+  radioBtnActive: {
+    borderColor: "#3b82f6",
+    backgroundColor: "#eff6ff",
+  },
+  radioText: {
+    color: "#64748b",
+    fontWeight: "600",
+  },
+  radioTextActive: {
+    color: "#3b82f6",
+  }
 });

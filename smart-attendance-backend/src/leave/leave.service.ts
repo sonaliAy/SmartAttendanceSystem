@@ -20,8 +20,13 @@ export class LeaveService {
     });
   }
 
-  async getAllLeaves(): Promise<Leave[]> {
+  async getAllLeaves(approverName?: string): Promise<Leave[]> {
+    const whereClause: any = {};
+    if (approverName) {
+      whereClause.approverName = approverName;
+    }
     return this.leaveModel.findAll({
+      where: whereClause,
       order: [['createdAt', 'DESC']],
     });
   }

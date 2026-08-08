@@ -11,15 +11,26 @@ export default function AdminLeaveScreen() {
   }, []);
 
   const handleAction = async (id: number, status: string) => {
-    if (window.confirm(`Are you sure you want to ${status} this leave?`)) {
+    const confirmAction = () => {
       setLoadingId(id);
-      try {
-        await updateLeaveStatus(id, status);
-      } catch (e) {
-        alert("Failed to update status");
-      } finally {
-        setLoadingId(null);
+      updateLeaveStatus(id, status)
+        .catch(() => alert("Failed to update status"))
+        .finally(() => setLoadingId(null));
+    };
+
+    if (typeof window !== 'undefined' && window.confirm) {
+      if (window.confirm(`Are you sure you want to ${status} this leave?`)) {
+        confirmAction();
       }
+    } else {
+      Alert.alert(
+        "Confirm",
+        `Are you sure you want to ${status} this leave?`,
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Yes", onPress: confirmAction }
+        ]
+      );
     }
   };
 
@@ -47,6 +58,7 @@ export default function AdminLeaveScreen() {
               <Text style={[styles.th, {flex: 2}]}>Employee</Text>
               <Text style={[styles.th, {flex: 2}]}>Type</Text>
               <Text style={[styles.th, {flex: 2}]}>Dates</Text>
+              <Text style={[styles.th, {flex: 2}]}>Approver</Text>
               <Text style={[styles.th, {flex: 2}]}>Reason</Text>
               <Text style={[styles.th, {flex: 1}]}>Status</Text>
               <Text style={[styles.th, {flex: 2, textAlign: 'center'}]}>Actions</Text>
@@ -57,6 +69,7 @@ export default function AdminLeaveScreen() {
                 <Text style={[styles.td, {flex: 2, fontWeight: "700"}]}>ID: {l.employeeId}</Text>
                 <Text style={[styles.td, {flex: 2}]}>{l.leaveType}</Text>
                 <Text style={[styles.td, {flex: 2, fontSize: 12}]}>{l.fromDate} to {l.toDate} ({l.totalDays}d)</Text>
+                <Text style={[styles.td, {flex: 2, fontSize: 12, fontWeight: "600", color: "#3b82f6"}]}>{l.approverName || 'Any'}</Text>
                 <Text style={[styles.td, {flex: 2, fontSize: 13, color: "#64748b"}]} numberOfLines={2}>{l.reason}</Text>
                 
                 <View style={[styles.td, {flex: 1, alignItems: 'flex-start'}]}>

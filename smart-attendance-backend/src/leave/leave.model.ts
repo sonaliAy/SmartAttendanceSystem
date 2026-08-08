@@ -62,4 +62,10 @@ export class Leave extends Model {
     allowNull: true,
   })
   approvedAt: Date;
+
+  @Column({
+    type: DataType.STRING,
+    allowNull: true,
+  })
+  approverName: string;
 }

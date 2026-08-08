@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, Param, Patch } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, Patch, Query } from '@nestjs/common';
 import { LeaveService } from './leave.service';
 
 @Controller()
@@ -16,8 +16,8 @@ export class LeaveController {
   }
 
   @Get('api/admin/leaves')
-  async getAllLeaves() {
-    return this.leaveService.getAllLeaves();
+  async getAllLeaves(@Query('approverName') approverName?: string) {
+    return this.leaveService.getAllLeaves(approverName);
   }
 
   @Patch('api/admin/leaves/:id/approve')

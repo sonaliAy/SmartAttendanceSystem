@@ -19,6 +19,7 @@ import { Leave } from './leave/leave.model';
       models: [Attendance, Leave],
       autoLoadModels: true,
       synchronize: true, // Auto-sync for prototyping
+      sync: { alter: true }, // Ensure new columns are added
     }),
     AttendanceModule,
     LeaveModule,

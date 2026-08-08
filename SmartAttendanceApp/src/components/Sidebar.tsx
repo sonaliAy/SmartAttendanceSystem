@@ -5,12 +5,14 @@ import { useAttendance } from "../context/AttendanceContext";
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { logout } = useAttendance();
+  const { logout, candidateId } = useAttendance();
+
+  const isAdmin = candidateId === 'praveen' || candidateId === 'vanshit' || candidateId === 'ceo' || candidateId === 'hr';
 
   const menuItems = [
     { label: "🏠  Dashboard", route: "/dashboard" },
     { label: "📝  Apply Leave", route: "/leave" },
-    { label: "📋  Manage Leaves", route: "/admin-leave" },
+    ...(isAdmin ? [{ label: "📋  Manage Leaves", route: "/admin-leave" }] : []),
     { label: "📷  Face Update", route: "/face-update" },
     { label: "📊  Smarter Attendance", route: "/smarter-attendance" },
     { label: "🤳  Selfie Attendance", route: "/selfie-attendance" },
