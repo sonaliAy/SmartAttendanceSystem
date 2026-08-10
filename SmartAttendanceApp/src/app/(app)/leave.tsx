@@ -111,7 +111,8 @@ export default function LeaveScreen() {
         totalDays,
       });
       setSuccessMsg("Leave application submitted successfully!");
-      setForm({ leaveType: "Casual Leave", fromDate: "", toDate: "", reason: "", attachment: "" });
+      const isHRUser = candidateId === 'hr' || candidateId === 'praveen' || candidateId === 'vanshit' || candidateId === 'ceo';
+      setForm({ leaveType: "Casual Leave", fromDate: "", toDate: "", reason: "", attachment: "", approverName: isHRUser ? 'CEO' : 'HR' });
     } catch (e: any) {
       setErrorMsg(e.message || "Failed to submit leave");
     } finally {

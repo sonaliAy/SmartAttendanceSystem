@@ -135,8 +135,7 @@ export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       let approverName = "";
       if (candidateId === 'praveen') approverName = 'Praveen Sir';
       else if (candidateId === 'vanshit') approverName = 'Vanshit Yadav';
-      else if (candidateId === 'ceo') approverName = 'CEO';
-      else if (candidateId === 'hr') approverName = 'HR';
+      // If ceo or hr, we leave approverName empty so they can see all leaves
 
       if (approverName) {
         url += `?approverName=${encodeURIComponent(approverName)}`;
